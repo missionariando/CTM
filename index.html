@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Centro de Teologia Missionariando</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0f1e3c;--navy2:#1a2f56;--gold:#b8941a;--gold2:#d4aa35;
+  --cream:#f5f0e8;--cream2:#ede7d8;--white:#fff;--muted:#5a5a5a;
+}
+body{font-family:'Georgia',serif;background:var(--navy);color:var(--white);min-height:100vh}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+
+/* LOGIN */
+#s-login{background:linear-gradient(135deg,#0a1628,#1a2f56,#0f1e3c);
+  align-items:center;justify-content:center;padding:2rem}
+.brand{text-align:center;margin-bottom:2rem}
+.brand .cross{font-size:3rem;color:var(--gold);display:block;margin-bottom:.5rem}
+.brand h1{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:900;line-height:1.2}
+.brand h1 em{color:var(--gold2)}
+.brand p{font-family:sans-serif;font-size:.78rem;letter-spacing:.15em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);margin-top:.5rem}
+.login-card{background:rgba(255,255,255,.05);border:1px solid rgba(184,148,26,.2);
+  border-radius:8px;padding:1.75rem;width:100%;max-width:400px}
+.lbl{font-family:sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--gold2);display:block;margin-bottom:4px;margin-top:1rem}
+.lbl:first-child{margin-top:0}
+input[type=text],input[type=email],input[type=password],input[type=number],
+input[type=url],select,textarea{
+  width:100%;padding:.75rem 1rem;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);border-radius:4px;color:var(--white);
+  font-family:Georgia,serif;font-size:1rem;outline:none;box-sizing:border-box}
+.light-input{background:var(--white)!important;border:1.5px solid var(--cream2)!important;
+  color:#1a1a1a!important}
+.error-box{background:rgba(192,57,43,.2);border:1px solid rgba(192,57,43,.5);
+  border-radius:4px;padding:.6rem .9rem;color:#e74c3c;font-size:.88rem;
+  font-family:sans-serif;margin:.75rem 0}
+.btn{display:block;width:100%;padding:.85rem;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  border:none;border-radius:4px;font-family:sans-serif;font-size:.95rem;
+  font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--navy);cursor:pointer;margin-top:1rem}
+.btn:disabled{background:#888;cursor:not-allowed}
+.btn-sm{padding:.4rem .8rem;font-size:.8rem;margin-top:0;width:auto;display:inline-block}
+.btn-dark{background:var(--navy)!important;color:var(--white)!important}
+.btn-danger{background:#c0392b!important;color:var(--white)!important}
+.btn-green{background:#27ae60!important;color:var(--white)!important}
+.demo-hint{text-align:center;margin-top:.75rem;font-size:.78rem;
+  color:rgba(255,255,255,.35);font-family:sans-serif}
+.demo-hint b{color:rgba(255,255,255,.55)}
+
+/* TOPBAR */
+.topbar{background:var(--navy);height:56px;display:flex;align-items:center;
+  justify-content:space-between;padding:0 1rem;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,.25);flex-shrink:0}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-brand .cross-sm{color:var(--gold);font-size:1.3rem}
+.topbar-brand span{font-family:Georgia,serif;font-size:.92rem;font-weight:700;color:var(--white)}
+.topbar-brand em{color:var(--gold2)}
+.btn-logout{padding:.3rem .8rem;background:transparent;
+  border:1px solid rgba(255,255,255,.25);border-radius:3px;
+  color:rgba(255,255,255,.6);font-family:sans-serif;font-size:.75rem;
+  font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--navy);
+  border-top:2px solid rgba(184,148,26,.25);z-index:200;display:flex}
+.bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:.45rem .2rem .35rem;background:none;border:none;
+  cursor:pointer;color:rgba(255,255,255,.4);font-family:sans-serif;font-size:.6rem;
+  font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  border-top:3px solid transparent;transition:color .15s}
+.bnav-btn.active{color:var(--gold2);border-top-color:var(--gold)}
+.bnav-icon{font-size:1.25rem;display:block;margin-bottom:2px}
+
+/* MAIN */
+.main-content{flex:1;overflow-y:auto;padding:1.25rem 1rem 5rem;background:var(--cream);color:#1a1a1a}
+.page{display:none}
+.page.active{display:block}
+
+/* PAGE HEADER */
+.page-header{border-bottom:2px solid var(--gold);padding-bottom:.65rem;margin-bottom:1.5rem}
+.page-header h2{font-family:Georgia,serif;font-size:1.5rem;font-weight:900;color:var(--navy);margin:0}
+.page-header p{font-size:.88rem;color:var(--muted);margin-top:2px}
+.page-header.small h2{font-size:1.1rem}
+
+/* STAT CARDS */
+.stats-row{display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1.5rem}
+.stat-card{background:var(--navy);border-radius:8px;padding:1rem 1.1rem;flex:1;min-width:100px}
+.stat-num{font-family:Georgia,serif;font-size:2rem;font-weight:900;color:var(--gold2);line-height:1}
+.stat-lbl{font-family:sans-serif;font-size:.68rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:rgba(255,255,255,.5);margin-top:4px}
+
+/* AULA CARD */
+.aula-card{background:var(--white);border-radius:8px;overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,.1);margin-bottom:1rem}
+.aula-thumb{height:90px;position:relative;display:flex;align-items:center;
+  justify-content:center;cursor:pointer}
+.aula-thumb-icon{font-size:2.2rem;opacity:.2}
+.aula-num-badge{position:absolute;top:8px;left:8px;background:var(--gold);color:var(--navy);
+  font-family:sans-serif;font-size:.7rem;font-weight:700;padding:2px 6px;border-radius:2px}
+.aula-status{position:absolute;top:8px;right:8px;font-family:sans-serif;
+  font-size:.7rem;font-weight:700;padding:2px 7px;border-radius:3px}
+.aula-body{padding:.85rem 1rem}
+.aula-title{font-family:Georgia,serif;font-size:.92rem;font-weight:700;
+  color:var(--navy);margin-bottom:4px;line-height:1.3;cursor:pointer}
+.aula-obj{font-size:.8rem;color:var(--muted);line-height:1.4}
+.aula-meta{display:flex;gap:8px;margin-top:8px;padding-top:8px;
+  border-top:1px solid var(--cream2);font-family:sans-serif;font-size:.73rem;color:var(--muted)}
+.aula-actions{margin-left:auto;display:flex;gap:6px}
+
+/* FORM CARD */
+.form-card{background:var(--white);border-radius:8px;padding:1.25rem;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:1rem}
+.form-card h3{font-family:Georgia,serif;font-size:1rem;font-weight:700;color:var(--navy);
+  margin-bottom:1rem;padding-bottom:.65rem;border-bottom:2px solid var(--gold)}
+.field{margin-bottom:.75rem}
+.field label{display:block;font-family:sans-serif;font-size:.72rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;background:var(--white);
+  border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.data-table th{background:var(--navy);color:var(--white);padding:.75rem 1rem;
+  text-align:left;font-family:sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.08em}
+.data-table td{padding:.75rem 1rem;border-bottom:1px solid var(--cream2);font-size:.9rem}
+.data-table tr:last-child td{border-bottom:none}
+
+/* VIEWER */
+.viewer-header{background:var(--navy);color:var(--white);padding:1.25rem;
+  border-radius:8px;margin-bottom:1rem}
+.viewer-num{font-family:sans-serif;font-size:.72rem;font-weight:700;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--gold2);margin-bottom:4px}
+.viewer-title{font-family:Georgia,serif;font-size:1.25rem;font-weight:900}
+.viewer-mod{font-size:.88rem;color:rgba(255,255,255,.6);margin-top:4px}
+.tabs{display:flex;border-bottom:2px solid var(--cream2);margin-bottom:1rem}
+.tab-btn{padding:.55rem 1rem;background:none;border:none;font-family:sans-serif;
+  font-size:.78rem;font-weight:700;text-transform:uppercase;cursor:pointer;
+  color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* VIDEO */
+.video-wrap{position:relative;padding-bottom:56.25%;height:0;
+  border-radius:6px;overflow:hidden;background:#000;margin-bottom:1rem}
+.video-wrap iframe{position:absolute;top:0;left:0;width:100%;height:100%}
+.video-placeholder{position:absolute;top:0;left:0;width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--navy);gap:8px}
+
+/* PDF ITEM */
+.pdf-item{display:flex;align-items:center;gap:1rem;background:var(--white);
+  border-radius:6px;padding:.9rem 1rem;margin-bottom:.6rem;
+  box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.pdf-icon{font-size:1.5rem;color:#8b1a1a;flex-shrink:0}
+
+/* QUIZ */
+.quiz-q{background:var(--white);border-radius:8px;padding:1.1rem 1.25rem;
+  margin-bottom:.75rem;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.quiz-qnum{font-family:sans-serif;font-size:.72rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.quiz-qtext{font-family:Georgia,serif;font-size:1rem;font-weight:700;
+  color:var(--navy);margin-bottom:.75rem;line-height:1.4}
+.quiz-opt{display:flex;align-items:center;gap:.6rem;padding:.6rem .9rem;
+  border-radius:4px;margin-bottom:6px;cursor:pointer;
+  border:1.5px solid var(--cream2);background:var(--white);
+  font-size:.95rem;transition:all .1s}
+.quiz-opt.selected{border-color:var(--gold);background:rgba(184,148,26,.07)}
+.quiz-opt.correct{border-color:#27ae60;background:rgba(39,174,96,.07);color:#1e8449}
+.quiz-opt.wrong{border-color:#c0392b;background:rgba(192,57,43,.07);color:#a93226}
+.quiz-result{background:var(--navy);color:var(--white);border-radius:8px;
+  padding:1.5rem;text-align:center;margin-top:.5rem}
+.quiz-nota{font-family:Georgia,serif;font-size:3rem;font-weight:900;color:var(--gold2)}
+
+/* PROGRESS */
+.prog-bar-wrap{background:var(--cream2);border-radius:99px;height:5px;overflow:hidden;margin-top:4px}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px}
+
+/* ALUNO ROW */
+.aluno-row{background:var(--white);border-radius:8px;padding:.9rem 1rem;
+  margin-bottom:.6rem;display:flex;align-items:center;gap:.9rem;
+  box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.aluno-avatar{width:38px;height:38px;background:var(--navy);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--gold2);font-family:Georgia,serif;font-weight:900;flex-shrink:0}
+
+/* VIDEO ADMIN ROW */
+.video-row{display:flex;align-items:center;gap:.6rem;padding:.6rem;
+  background:var(--cream);border-radius:4px;margin-bottom:6px}
+
+/* NOTIF */
+.notif{position:fixed;bottom:5rem;right:1rem;background:var(--navy);color:var(--white);
+  padding:.75rem 1.1rem;border-radius:6px;border-left:4px solid var(--gold);
+  font-family:sans-serif;font-size:.88rem;z-index:9999;
+  box-shadow:0 4px 20px rgba(0,0,0,.25);max-width:280px;
+  transform:translateY(100px);opacity:0;transition:all .3s;pointer-events:none}
+.notif.show{transform:translateY(0);opacity:1}
+
+/* SPINNER */
+.spinner-wrap{display:flex;align-items:center;justify-content:center;padding:3rem}
+.spinner{width:36px;height:36px;border:4px solid var(--cream2);
+  border-top:4px solid var(--gold);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* BACK BTN */
+.back-btn{display:flex;align-items:center;gap:6px;font-family:sans-serif;
+  font-size:.82rem;font-weight:700;text-transform:uppercase;
+  color:var(--navy2);background:none;border:none;cursor:pointer;margin-bottom:1rem}
+
+/* EMPTY */
+.empty-box{background:var(--white);border-radius:8px;padding:2.5rem;
+  text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.empty-icon{font-size:2.5rem;margin-bottom:.75rem}
+.empty-msg{color:var(--muted);font-family:sans-serif;font-size:.9rem}
+
+/* QUIZ BUILDER */
+.qb-q{background:var(--white);border-radius:8px;padding:1.1rem;
+  margin-bottom:.75rem;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.qb-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem}
+.qb-num{background:var(--gold);color:var(--navy);font-family:sans-serif;
+  font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:2px}
+.qb-opt-row{display:flex;align-items:center;gap:.5rem;margin-bottom:6px}
+
+@media(max-width:400px){.grid-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="s-login" class="screen active">
+  <div class="brand">
+    <span class="cross">✝</span>
+    <h1>Centro de Teologia<br><em>Missionariando</em></h1>
+    <p>Plataforma de Capacitação Ministerial</p>
+  </div>
+  <div class="login-card">
+    <label class="lbl">E-mail</label>
+    <input type="email" id="l-email" placeholder="seu@email.com">
+    <label class="lbl">Senha</label>
+    <input type="password" id="l-senha" placeholder="••••••••" onkeydown="if(event.key==='Enter')entrar()">
+    <div id="l-erro" class="error-box" style="display:none"></div>
+    <button class="btn" id="l-btn" onclick="entrar()">Entrar →</button>
+    <p class="demo-hint">Entre em contato com o administrador para receber seu acesso.</p>
+  </div>
+</div>
+
+<!-- ══ ALUNO ══ -->
+<div id="s-aluno" class="screen">
+  <nav class="topbar">
+    <div class="topbar-brand">
+      <span class="cross-sm">✝</span>
+      <span>CTM — <em>Missionariando</em></span>
+    </div>
+    <button class="btn-logout" onclick="sair()">Sair</button>
+  </nav>
+  <div class="main-content">
+    <div id="ap-dashboard" class="page active"></div>
+    <div id="ap-cursos" class="page"></div>
+    <div id="ap-avaliacoes" class="page"></div>
+    <div id="ap-progresso" class="page"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" onclick="alunoNav('dashboard',this)"><span class="bnav-icon">🏠</span>Início</button>
+    <button class="bnav-btn" onclick="alunoNav('cursos',this)"><span class="bnav-icon">📚</span>Aulas</button>
+    <button class="bnav-btn" onclick="alunoNav('avaliacoes',this)"><span class="bnav-icon">📝</span>Avals.</button>
+    <button class="bnav-btn" onclick="alunoNav('progresso',this)"><span class="bnav-icon">📊</span>Progresso</button>
+  </nav>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div id="s-admin" class="screen">
+  <nav class="topbar">
+    <div class="topbar-brand">
+      <span class="cross-sm">✝</span>
+      <span>CTM — <em>Administração</em></span>
+    </div>
+    <button class="btn-logout" onclick="sair()">Sair</button>
+  </nav>
+  <div class="main-content">
+    <div id="adm-dashboard" class="page active"></div>
+    <div id="adm-aulas" class="page"></div>
+    <div id="adm-nova-aula" class="page"></div>
+    <div id="adm-avaliacoes" class="page"></div>
+    <div id="adm-alunos" class="page"></div>
+  </div>
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" onclick="adminNav('dashboard',this)"><span class="bnav-icon">📊</span>Painel</button>
+    <button class="bnav-btn" onclick="adminNav('aulas',this)"><span class="bnav-icon">📚</span>Aulas</button>
+    <button class="bnav-btn" onclick="adminNav('nova-aula',this)"><span class="bnav-icon">➕</span>Nova</button>
+    <button class="bnav-btn" onclick="adminNav('avaliacoes',this)"><span class="bnav-icon">📝</span>Avals.</button>
+    <button class="bnav-btn" onclick="adminNav('alunos',this)"><span class="bnav-icon">👥</span>Alunos</button>
+  </nav>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, getDocs,
+  addDoc, updateDoc, deleteDoc, query, where }
+  from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+const ADMIN_UID = "lh4NkRaflrM03rkr70akmuDq4Kx2";
+const cfg = {
+  apiKey:"AIzaSyCAxpcdvjHCYT1rZYmawSxe_BIDoQjGqWI",
+  authDomain:"ctp-missionariando.firebaseapp.com",
+  projectId:"ctp-missionariando",
+  storageBucket:"ctp-missionariando.firebasestorage.app",
+  messagingSenderId:"98454456138",
+  appId:"1:98454456138:web:c7620fecab76a67d8b6439"
+};
+const app = initializeApp(cfg);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ── STATE ──
+let CUR_USER=null, CUR_DATA=null, AULAS=[], ALUNOS=[];
+let CUR_AULA=null, QUIZ_RESPOSTAS={}, QUIZ_ENVIADO=false;
+let NA_ID=null, NA_VIDEOS=[], NA_PDFS=[];
+let QA_ID='', QA_QUESTOES=[];
+
+const MODULO_COR={Fundamentos:"#0f1e3c",Evangelhos:"#1a4a1a",Atos:"#3a1a4a",
+  Paulo:"#4a1a1a","Cartas Gerais":"#1a3a4a","Consumação":"#4a3a1a"};
+
+function notif(msg){
+  const el=document.getElementById('notif');
+  el.textContent=msg; el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3500);
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function getEmbed(url){
+  const yt=url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([\w-]{11})/);
+  if(yt) return `https://www.youtube.com/embed/${yt[1]}`;
+  const vm=url.match(/vimeo\.com\/(\d+)/);
+  if(vm) return `https://player.vimeo.com/video/${vm[1]}`;
+  return null;
+}
+
+// ── AUTH ──
+onAuthStateChanged(auth, async u=>{
+  if(u){
+    const ref=doc(db,'usuarios',u.uid);
+    let snap=await getDoc(ref);
+    if(!snap.exists()&&u.uid===ADMIN_UID){
+      await setDoc(ref,{nome:'Pr. Lucas',email:'missionariando@gmail.com',
+        role:'admin',dataCadastro:new Date().toISOString()});
+      snap=await getDoc(ref);
+    }
+    if(snap.exists()){
+      CUR_USER=u; CUR_DATA=snap.data();
+      if(CUR_DATA.role==='admin'){ showScreen('s-admin'); initAdmin(); }
+      else{ showScreen('s-aluno'); initAluno(); }
+    } else { await signOut(auth); showScreen('s-login'); }
+  } else { showScreen('s-login'); }
+});
+
+window.entrar=async function(){
+  const email=document.getElementById('l-email').value.trim();
+  const senha=document.getElementById('l-senha').value;
+  const err=document.getElementById('l-erro');
+  const btn=document.getElementById('l-btn');
+  err.style.display='none';
+  if(!email||!senha){err.textContent='Preencha e-mail e senha.';err.style.display='block';return;}
+  btn.disabled=true; btn.textContent='Entrando...';
+  try{
+    await signInWithEmailAndPassword(auth,email,senha);
+  }catch(e){
+    err.textContent=e.code==='auth/invalid-credential'||e.code==='auth/user-not-found'?
+      'E-mail ou senha incorretos.':'Erro ao entrar. Tente novamente.';
+    err.style.display='block';
+  }
+  btn.disabled=false; btn.textContent='Entrar →';
+};
+
+window.sair=async function(){
+  await signOut(auth); CUR_USER=null; CUR_DATA=null;
+  showScreen('s-login'); notif('Sessão encerrada.');
+};
+
+// ── HELPERS HTML ──
+function spinner(){ return `<div class="spinner-wrap"><div class="spinner"></div></div>`; }
+function empty(icon,msg){ return `<div class="empty-box"><div class="empty-icon">${icon}</div><p class="empty-msg">${msg}</p></div>`; }
+function statCard(num,lbl){ return `<div class="stat-card"><div class="stat-num">${num}</div><div class="stat-lbl">${lbl}</div></div>`; }
+function pageHeader(titulo,sub='',small=false){
+  return `<div class="page-header ${small?'small':''}">
+    <h2>${titulo}</h2>${sub?`<p>${sub}</p>`:''}
+  </div>`;
+}
+
+function aulaCard(a,adminMode=false){
+  const cor=MODULO_COR[a.modulo]||'#0f1e3c';
+  const concluida=a['concluida_'+(CUR_USER?.uid||'')]||false;
+  const badge=adminMode?'':`<span class="aula-status" style="background:${concluida?'rgba(39,174,96,.85)':'rgba(184,148,26,.85)'};color:${concluida?'#fff':'#0f1e3c'}">${concluida?'✓ Concluída':'Pendente'}</span>`;
+  const actions=adminMode?`<div class="aula-actions">
+    <button class="btn btn-sm btn-dark" onclick="editarAula('${a.id}')">✏ Editar</button>
+    <button class="btn btn-sm ${a.quiz?'btn-green':'btn-dark'}" onclick="irParaQuiz('${a.id}')">${a.quiz?'✓ Quiz':'+ Quiz'}</button>
+  </div>`:'';
+  return `<div class="aula-card">
+    <div class="aula-thumb" style="background:${cor}" onclick="${adminMode?'':'abrirAula(\''+a.id+'\')'}">
+      <span class="aula-num-badge">AULA ${a.num}</span>
+      ${badge}
+      <span class="aula-thumb-icon">📖</span>
+    </div>
+    <div class="aula-body">
+      <div class="aula-title" onclick="${adminMode?'':'abrirAula(\''+a.id+'\')'}">${a.titulo}</div>
+      <div class="aula-obj">${a.objetivo||''}</div>
+      <div class="aula-meta">
+        <span>${a.modulo}</span><span>•</span>
+        <span>${(a.videos||[]).length} vídeo${(a.videos||[]).length!==1?'s':''}</span><span>•</span>
+        <span>${(a.pdfs||[]).length} PDFs</span>
+        ${actions}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ══ ALUNO ══
+async function initAluno(){
+  alunoNav('dashboard',document.querySelector('#s-aluno .bnav-btn'));
+  await carregarAulas();
+  renderAlunoDash(); renderAlunoAulas(); renderAlunoAvals(); renderAlunoProgresso();
+}
+
+async function carregarAulas(){
+  const snap=await getDocs(collection(db,'aulas'));
+  AULAS=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>parseInt(a.num)-parseInt(b.num));
+}
+
+window.alunoNav=function(pg,btn){
+  document.querySelectorAll('#s-aluno .bnav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('#s-aluno .page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('ap-'+pg).classList.add('active');
+};
+
+function renderAlunoDash(){
+  const concluidas=AULAS.filter(a=>a['concluida_'+CUR_USER.uid]).length;
+  const nome=(CUR_DATA?.nome||'Aluno').split(' ')[0];
+  document.getElementById('ap-dashboard').innerHTML=
+    pageHeader(`Olá, ${nome}!`,'Programa de Capacitação Ministerial — Nível Básico')+
+    `<div class="stats-row">
+      ${statCard(AULAS.length,'Aulas')}
+      ${statCard(concluidas,'Concluídas')}
+      ${statCard(AULAS.filter(a=>a.quiz).length,'Com Quiz')}
+    </div>`+
+    pageHeader('Continue de onde parou','',true)+
+    AULAS.slice(0,3).map(a=>aulaCard(a)).join('');
+}
+
+function renderAlunoAulas(){
+  document.getElementById('ap-cursos').innerHTML=
+    pageHeader('Minhas Aulas','Panorama do Novo Testamento')+
+    AULAS.map(a=>aulaCard(a)).join('');
+}
+
+function renderAlunoAvals(){
+  const comQuiz=AULAS.filter(a=>a.quiz);
+  let html=pageHeader('Minhas Avaliações');
+  if(comQuiz.length===0){ html+=empty('📝','Nenhuma avaliação disponível.'); }
+  else {
+    html+='<div style="background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)">';
+    comQuiz.forEach((a,i)=>{
+      html+=`<div style="padding:.85rem 1rem;${i<comQuiz.length-1?'border-bottom:1px solid var(--cream2)':''};display:flex;align-items:center;gap:.75rem">
+        <span style="font-family:sans-serif;font-size:.7rem;font-weight:700;background:var(--navy);color:var(--gold2);padding:2px 6px;border-radius:2px">${a.num}</span>
+        <div style="flex:1">
+          <div style="font-family:Georgia,serif;font-weight:700;font-size:.9rem;color:var(--navy)">${a.quiz.titulo}</div>
+          <div style="font-size:.78rem;color:var(--muted)">${a.titulo}</div>
+        </div>
+        <button class="btn btn-sm btn-dark" onclick="abrirAula('${a.id}')">Fazer</button>
+      </div>`;
+    });
+    html+='</div>';
+  }
+  document.getElementById('ap-avaliacoes').innerHTML=html;
+}
+
+function renderAlunoProgresso(){
+  let html=pageHeader('Meu Progresso');
+  AULAS.forEach(a=>{
+    const ok=a['concluida_'+CUR_USER.uid]||false;
+    html+=`<div style="background:#fff;border-radius:8px;padding:.9rem 1rem;margin-bottom:.6rem;display:flex;align-items:center;gap:.9rem;box-shadow:0 2px 6px rgba(0,0,0,.07)">
+      <span style="font-family:sans-serif;font-size:.68rem;font-weight:700;background:var(--navy);color:var(--gold2);padding:3px 6px;border-radius:2px;white-space:nowrap">${a.num}</span>
+      <div style="flex:1">
+        <div style="font-family:Georgia,serif;font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:4px">${a.titulo}</div>
+        <div class="prog-bar-wrap"><div class="prog-bar" style="width:${ok?'100%':'0%'}"></div></div>
+      </div>
+      <span style="font-size:.78rem;font-weight:700;color:${ok?'#27ae60':'var(--muted)'}">${ok?'✓':''}</span>
+    </div>`;
+  });
+  document.getElementById('ap-progresso').innerHTML=html;
+}
+
+window.abrirAula=function(id){
+  CUR_AULA=AULAS.find(a=>a.id===id);
+  QUIZ_RESPOSTAS={}; QUIZ_ENVIADO=false;
+  if(!CUR_AULA) return;
+  alunoNav('cursos',document.querySelectorAll('#s-aluno .bnav-btn')[1]);
+  renderViewer();
+};
+
+function renderViewer(){
+  const a=CUR_AULA;
+  document.getElementById('ap-cursos').innerHTML=`
+    <button class="back-btn" onclick="fecharViewer()">← Voltar às aulas</button>
+    <div class="viewer-header">
+      <div class="viewer-num">AULA ${a.num}</div>
+      <div class="viewer-title">${a.titulo}</div>
+      <div class="viewer-mod">Módulo: ${a.modulo}</div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="viewerTab('video',this)">▶ Vídeos</button>
+      <button class="tab-btn" onclick="viewerTab('pdf',this)">📄 PDFs</button>
+      <button class="tab-btn" onclick="viewerTab('quiz',this)">📝 Avaliação</button>
+    </div>
+    <div id="vt-video" class="tab-content active">${renderVideos(a)}</div>
+    <div id="vt-pdf" class="tab-content">${renderPDFs(a)}</div>
+    <div id="vt-quiz" class="tab-content">${renderQuiz(a)}</div>`;
+}
+
+function renderVideos(a){
+  const vids=a.videos||[];
+  if(vids.length===0) return empty('🎬','Nenhuma videoaula disponível.');
+  return vids.map((v,i)=>{
+    const embed=getEmbed(v.url);
+    return `<div style="margin-bottom:1.5rem">
+      <div style="font-family:Georgia,serif;font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:.6rem">Corte ${i+1}: ${v.titulo}</div>
+      <div class="video-wrap">
+        ${embed?`<iframe src="${embed}" frameborder="0" allowfullscreen allow="accelerometer;autoplay;encrypted-media;gyroscope"></iframe>`
+        :`<div class="video-placeholder"><span style="font-size:2.5rem;color:var(--gold)">▶</span><p style="font-size:.82rem;opacity:.6">${v.url}</p></div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPDFs(a){
+  const pdfs=a.pdfs||[];
+  if(pdfs.length===0) return empty('📄','Nenhum PDF disponível.');
+  return pdfs.map(p=>`
+    <div class="pdf-item">
+      <span class="pdf-icon">📕</span>
+      <div style="flex:1">
+        <div style="font-family:Georgia,serif;font-weight:700;color:var(--navy)">${p.nome}</div>
+        <div style="font-size:.78rem;color:var(--muted)">${p.tamanho||'PDF'}</div>
+      </div>
+      ${p.url?`<a href="${p.url}" target="_blank" style="padding:.4rem .8rem;background:var(--navy);color:#fff;border-radius:4px;font-size:.78rem;font-weight:700;text-decoration:none">⬇ Baixar</a>`:''}
+    </div>`).join('');
+}
+
+function renderQuiz(a){
+  if(!a.quiz) return empty('📝','Nenhuma avaliação disponível.');
+  if(QUIZ_ENVIADO) return renderResultado(a.quiz);
+  let html='';
+  a.quiz.questoes.forEach((q,qi)=>{
+    html+=`<div class="quiz-q">
+      <div class="quiz-qnum">Questão ${qi+1} de ${a.quiz.questoes.length}</div>
+      <div class="quiz-qtext">${q.texto}</div>`;
+    q.opcoes.forEach((op,oi)=>{
+      const sel=QUIZ_RESPOSTAS[qi]===oi;
+      html+=`<div class="quiz-opt ${sel?'selected':''}" onclick="selecionarResp(${qi},${oi})">
+        <input type="radio" ${sel?'checked':''} readonly style="accent-color:var(--gold);width:16px;height:16px">
+        <span>${String.fromCharCode(65+oi)}) ${op}</span>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  html+=`<button class="btn" onclick="enviarQuiz()">Enviar Avaliação →</button>`;
+  return html;
+}
+
+function renderResultado(quiz){
+  const acertos=quiz.questoes.filter((q,i)=>QUIZ_RESPOSTAS[i]===q.correta).length;
+  const nota=(acertos/quiz.questoes.length*10).toFixed(1);
+  let html='';
+  quiz.questoes.forEach((q,qi)=>{
+    html+=`<div class="quiz-q"><div class="quiz-qtext">${q.texto}</div>`;
+    q.opcoes.forEach((op,oi)=>{
+      const ok=oi===q.correta, wrong=oi===QUIZ_RESPOSTAS[qi]&&oi!==q.correta;
+      html+=`<div class="quiz-opt ${ok?'correct':wrong?'wrong':''}">${ok?'✓':wrong?'✗':''} ${String.fromCharCode(65+oi)}) ${op}</div>`;
+    });
+    html+='</div>';
+  });
+  html+=`<div class="quiz-result">
+    <div class="quiz-nota">${nota}</div>
+    <p style="color:rgba(255,255,255,.7);margin-top:4px">${acertos} de ${quiz.questoes.length} corretas</p>
+    <p style="margin-top:6px;font-size:.9rem;color:${parseFloat(nota)>=7?'var(--gold2)':'#e74c3c'}">${parseFloat(nota)>=7?'✝ Parabéns! Aprovado.':'Revise e tente novamente.'}</p>
+  </div>`;
+  return html;
+}
+
+window.selecionarResp=function(qi,oi){
+  QUIZ_RESPOSTAS[qi]=oi;
+  document.getElementById('vt-quiz').innerHTML=renderQuiz(CUR_AULA);
+};
+
+window.enviarQuiz=async function(){
+  const total=CUR_AULA.quiz.questoes.length;
+  if(Object.keys(QUIZ_RESPOSTAS).length<total){notif(`⚠ Responda todas as ${total} questões.`);return;}
+  QUIZ_ENVIADO=true;
+  const acertos=CUR_AULA.quiz.questoes.filter((q,i)=>QUIZ_RESPOSTAS[i]===q.correta).length;
+  const nota=(acertos/total*10).toFixed(1);
+  try{
+    await setDoc(doc(db,'resultados',`${CUR_USER.uid}_${CUR_AULA.id}`),{
+      userId:CUR_USER.uid,aulaId:CUR_AULA.id,aulaNum:CUR_AULA.num,
+      nota:parseFloat(nota),respostas:QUIZ_RESPOSTAS,dataEnvio:new Date().toISOString()
+    });
+    await updateDoc(doc(db,'aulas',CUR_AULA.id),{['concluida_'+CUR_USER.uid]:true});
+    notif(`✝ Nota: ${nota}`);
+  }catch(e){}
+  document.getElementById('vt-quiz').innerHTML=renderResultado(CUR_AULA.quiz);
+};
+
+window.viewerTab=function(id,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('vt-'+id).classList.add('active');
+};
+
+window.fecharViewer=async function(){
+  await carregarAulas();
+  renderAlunoAulas();
+};
+
+// ══ ADMIN ══
+async function initAdmin(){
+  adminNav('dashboard',document.querySelector('#s-admin .bnav-btn'));
+  await carregarTudo();
+  renderAdmDash(); renderAdmAulas();
+}
+
+async function carregarTudo(){
+  const [aulasSnap,alunosSnap]=await Promise.all([
+    getDocs(collection(db,'aulas')),
+    getDocs(query(collection(db,'usuarios'),where('role','==','aluno')))
+  ]);
+  AULAS=aulasSnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>parseInt(a.num)-parseInt(b.num));
+  ALUNOS=alunosSnap.docs.map(d=>({id:d.id,...d.data()}));
+}
+
+window.adminNav=function(pg,btn){
+  document.querySelectorAll('#s-admin .bnav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('#s-admin .page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('adm-'+pg).classList.add('active');
+  if(pg==='nova-aula') renderNovaAulaForm();
+  if(pg==='aulas') renderAdmAulas();
+  if(pg==='avaliacoes') renderAdmAvals();
+  if(pg==='alunos') renderAdmAlunos();
+};
+
+function renderAdmDash(){
+  document.getElementById('adm-dashboard').innerHTML=
+    pageHeader('Dashboard Administrativo')+
+    `<div class="stats-row">
+      ${statCard(AULAS.length,'Aulas')}
+      ${statCard(ALUNOS.length,'Alunos')}
+      ${statCard(AULAS.filter(a=>a.quiz).length,'Com Quiz')}
+    </div>`+
+    pageHeader('Aulas Cadastradas','',true)+
+    (AULAS.length===0?empty('📚','Nenhuma aula. Clique em ➕ Nova.')
+    :`<div style="background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)">
+      ${AULAS.slice(0,8).map((a,i)=>`
+        <div style="padding:.8rem 1rem;${i<Math.min(AULAS.length,8)-1?'border-bottom:1px solid var(--cream2)':''};display:flex;align-items:center;gap:.75rem">
+          <span style="font-family:sans-serif;font-size:.68rem;font-weight:700;background:var(--navy);color:var(--gold2);padding:2px 6px;border-radius:2px">${a.num}</span>
+          <div style="flex:1"><div style="font-family:Georgia,serif;font-weight:700;font-size:.88rem;color:var(--navy)">${a.titulo}</div>
+            <div style="font-size:.75rem;color:var(--muted)">${a.modulo}</div>
+          </div>
+          <span style="font-size:.8rem;color:${a.quiz?'#27ae60':'#c0392b'}">${a.quiz?'✓ Quiz':'✗ Quiz'}</span>
+        </div>`).join('')}
+    </div>`);
+}
+
+function renderAdmAulas(){
+  document.getElementById('adm-aulas').innerHTML=
+    pageHeader('Gerenciar Aulas')+
+    (AULAS.length===0?empty('📚','Nenhuma aula cadastrada.'):AULAS.map(a=>aulaCard(a,true)).join(''));
+}
+
+// ── NOVA AULA ──
+function renderNovaAulaForm(){
+  const vids=NA_VIDEOS.map((v,i)=>`
+    <div class="video-row">
+      <div style="flex:1"><div style="font-weight:700;font-size:.85rem">${v.titulo}</div>
+        <div style="font-size:.72rem;color:var(--muted);word-break:break-all">${v.url}</div></div>
+      <button class="btn btn-sm btn-danger" onclick="removeVideo(${i})">✕</button>
+    </div>`).join('');
+
+  document.getElementById('adm-nova-aula').innerHTML=`
+    <div class="page-header"><h2>${NA_ID?'Editar Aula':'Nova Aula'}</h2></div>
+    <div class="form-card">
+      <h3>📋 Informações</h3>
+      <div class="grid-2">
+        <div class="field"><label>Número</label>
+          <input type="number" id="na-num" class="light-input" placeholder="01" value="${document.getElementById('na-num')?.value||''}">
+        </div>
+        <div class="field"><label>Módulo</label>
+          <select id="na-modulo" class="light-input">
+            ${['Fundamentos','Evangelhos','Atos','Paulo','Cartas Gerais','Consumação'].map(m=>`<option>${m}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Título da Aula</label>
+        <input type="text" id="na-titulo" class="light-input" placeholder="Ex: A Palavra de Deus...">
+      </div>
+      <div class="field"><label>Objetivo</label>
+        <textarea id="na-objetivo" class="light-input" rows="2" placeholder="Descreva o objetivo..."></textarea>
+      </div>
+    </div>
+    <div class="form-card">
+      <h3>▶ Videoaulas</h3>
+      <div id="na-vids-list">${vids}</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem">
+        <input type="url" id="na-vurl" class="light-input" placeholder="URL YouTube/Vimeo..." style="flex:2;min-width:150px">
+        <input type="text" id="na-vtit" class="light-input" placeholder="Título" style="flex:1;min-width:100px">
+        <button class="btn btn-sm" style="background:var(--gold);color:var(--navy)" onclick="addVideo()">+ Add</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:.75rem;margin-top:.5rem">
+      <button class="btn" style="flex:1" onclick="salvarAula()">💾 Salvar Aula</button>
+      <button class="btn btn-dark btn-sm" onclick="limparAula();adminNav('aulas',null)">Cancelar</button>
+    </div>`;
+
+    // Restore values if editing
+    if(NA_ID){
+      const a=AULAS.find(x=>x.id===NA_ID);
+      if(a){
+        document.getElementById('na-num').value=parseInt(a.num);
+        document.getElementById('na-titulo').value=a.titulo;
+        document.getElementById('na-objetivo').value=a.objetivo||'';
+        document.getElementById('na-modulo').value=a.modulo;
+      }
+    }
+}
+
+window.addVideo=function(){
+  const url=document.getElementById('na-vurl').value.trim();
+  const tit=document.getElementById('na-vtit').value.trim()||'Videoaula';
+  if(!url){notif('⚠ Insira a URL.');return;}
+  NA_VIDEOS.push({url,titulo:tit});
+  notif('✓ Vídeo adicionado.');
+  renderNovaAulaForm();
+};
+
+window.removeVideo=function(i){NA_VIDEOS.splice(i,1);renderNovaAulaForm();};
+
+window.limparAula=function(){NA_ID=null;NA_VIDEOS=[];NA_PDFS=[];};
+
+window.editarAula=function(id){
+  const a=AULAS.find(x=>x.id===id);
+  if(!a) return;
+  NA_ID=id; NA_VIDEOS=[...(a.videos||[])]; NA_PDFS=[...(a.pdfs||[])];
+  adminNav('nova-aula',document.querySelectorAll('#s-admin .bnav-btn')[2]);
+};
+
+window.salvarAula=async function(){
+  const num=String(document.getElementById('na-num').value).padStart(2,'0');
+  const titulo=document.getElementById('na-titulo').value.trim();
+  const modulo=document.getElementById('na-modulo').value;
+  const objetivo=document.getElementById('na-objetivo').value.trim();
+  if(!num||num==='00'||!titulo){notif('⚠ Preencha número e título.');return;}
+  try{
+    const dados={num,titulo,modulo,objetivo,videos:NA_VIDEOS,pdfs:NA_PDFS};
+    if(NA_ID) await updateDoc(doc(db,'aulas',NA_ID),dados);
+    else await addDoc(collection(db,'aulas'),dados);
+    notif(`✝ Aula ${num} salva!`);
+    limparAula();
+    await carregarTudo();
+    renderAdmAulas();
+    adminNav('aulas',document.querySelectorAll('#s-admin .bnav-btn')[1]);
+  }catch(e){notif('Erro: '+e.message);}
+};
+
+// ── AVALIAÇÕES ──
+function renderAdmAvals(){
+  let html=pageHeader('Criar / Editar Avaliação')+
+    `<div class="form-card"><h3>📝 Selecionar Aula</h3>
+      <div class="grid-2">
+        <div class="field"><label>Aula</label>
+          <select id="qa-aula" class="light-input" onchange="carregarQuiz(this.value)">
+            <option value="">Selecione...</option>
+            ${AULAS.map(a=>`<option value="${a.id}"${QA_ID===a.id?' selected':''}>Aula ${a.num} — ${a.titulo.split(':')[0]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Título da Avaliação</label>
+          <input type="text" id="qa-titulo" class="light-input" placeholder="Título..." value="${document.getElementById('qa-titulo')?.value||''}">
+        </div>
+      </div>
+    </div>
+    <div id="qb-list">${QA_QUESTOES.map(renderQuestao).join('')}</div>
+    <button class="btn" style="background:var(--gold);color:var(--navy);margin-bottom:1rem" onclick="addQuestao()">+ Adicionar Questão</button><br>
+    <button class="btn" onclick="salvarQuiz()">💾 Salvar Avaliação</button>`;
+  document.getElementById('adm-avaliacoes').innerHTML=html;
+}
+
+function renderQuestao(q,qi){
+  return `<div class="qb-q">
+    <div class="qb-header">
+      <span class="qb-num">Q${qi+1}</span>
+      <input type="text" class="light-input" value="${q.texto}" placeholder="Enunciado..."
+        oninput="QA_QUESTOES[${qi}].texto=this.value" style="flex:1">
+      <button class="btn btn-sm btn-danger" onclick="removeQuestao(${qi})">✕</button>
+    </div>
+    <div style="font-family:sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Opções (marque a correta)</div>
+    ${q.opcoes.map((op,oi)=>`
+      <div class="qb-opt-row">
+        <input type="radio" name="correta_${qi}" ${q.correta===oi?'checked':''}
+          onchange="QA_QUESTOES[${qi}].correta=${oi}" style="accent-color:var(--gold);width:16px;height:16px">
+        <span style="font-size:.8rem;color:var(--muted);width:16px">${String.fromCharCode(65+oi)})</span>
+        <input type="text" class="light-input" value="${op}" placeholder="Opção ${String.fromCharCode(65+oi)}..."
+          oninput="QA_QUESTOES[${qi}].opcoes[${oi}]=this.value" style="flex:1">
+      </div>`).join('')}
+  </div>`;
+}
+
+window.carregarQuiz=function(id){
+  QA_ID=id;
+  const aula=AULAS.find(a=>a.id===id);
+  if(aula?.quiz){
+    document.getElementById('qa-titulo').value=aula.quiz.titulo;
+    QA_QUESTOES=aula.quiz.questoes.map(q=>({...q,opcoes:[...q.opcoes]}));
+  } else {
+    document.getElementById('qa-titulo').value=`Avaliação — Aula ${aula?.num||''}`;
+    QA_QUESTOES=[];
+  }
+  document.getElementById('qb-list').innerHTML=QA_QUESTOES.map(renderQuestao).join('');
+};
+
+window.addQuestao=function(){
+  QA_QUESTOES.push({texto:'',opcoes:['','','',''],correta:0});
+  document.getElementById('qb-list').innerHTML=QA_QUESTOES.map(renderQuestao).join('');
+};
+
+window.removeQuestao=function(i){
+  QA_QUESTOES.splice(i,1);
+  document.getElementById('qb-list').innerHTML=QA_QUESTOES.map(renderQuestao).join('');
+};
+
+window.salvarQuiz=async function(){
+  if(!QA_ID){notif('⚠ Selecione a aula.');return;}
+  if(QA_QUESTOES.length===0){notif('⚠ Adicione ao menos uma questão.');return;}
+  for(let i=0;i<QA_QUESTOES.length;i++){
+    const q=QA_QUESTOES[i];
+    if(!q.texto.trim()||q.opcoes.some(o=>!o.trim())){notif(`⚠ Preencha a questão ${i+1}.`);return;}
+  }
+  const titulo=document.getElementById('qa-titulo').value.trim();
+  try{
+    await updateDoc(doc(db,'aulas',QA_ID),{quiz:{titulo,questoes:QA_QUESTOES}});
+    notif('✝ Avaliação salva!');
+    QA_ID=''; QA_QUESTOES=[];
+    await carregarTudo();
+  }catch(e){notif('Erro: '+e.message);}
+};
+
+window.irParaQuiz=function(id){
+  QA_ID=id; QA_QUESTOES=[];
+  adminNav('avaliacoes',document.querySelectorAll('#s-admin .bnav-btn')[3]);
+  carregarQuiz(id);
+};
+
+// ── ALUNOS ──
+function renderAdmAlunos(){
+  let html=pageHeader('Gerenciar Alunos')+
+    `<div class="form-card"><h3>➕ Cadastrar Novo Aluno</h3>
+      <div class="field"><label>Nome Completo</label>
+        <input type="text" id="al-nome" class="light-input" placeholder="João da Silva">
+      </div>
+      <div class="field"><label>E-mail</label>
+        <input type="email" id="al-email" class="light-input" placeholder="joao@email.com">
+      </div>
+      <div class="field"><label>Senha (mín. 6 caracteres)</label>
+        <input type="password" id="al-senha" class="light-input" placeholder="••••••••">
+      </div>
+      <button class="btn" id="al-btn" onclick="criarAluno()">✝ Cadastrar Aluno</button>
+    </div>`+
+    pageHeader(`Alunos Matriculados (${ALUNOS.length})`, '',true);
+  if(ALUNOS.length===0) html+=empty('👥','Nenhum aluno cadastrado.');
+  else html+=ALUNOS.map(a=>`
+    <div class="aluno-row">
+      <div class="aluno-avatar">${(a.nome||'?')[0].toUpperCase()}</div>
+      <div style="flex:1">
+        <div style="font-family:Georgia,serif;font-weight:700;color:var(--navy)">${a.nome}</div>
+        <div style="font-size:.78rem;color:var(--muted)">${a.email}</div>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="excluirAluno('${a.id}','${a.nome}')">✕</button>
+    </div>`).join('');
+  document.getElementById('adm-alunos').innerHTML=html;
+}
+
+window.criarAluno=async function(){
+  const nome=document.getElementById('al-nome').value.trim();
+  const email=document.getElementById('al-email').value.trim();
+  const senha=document.getElementById('al-senha').value;
+  if(!nome||!email||!senha){notif('⚠ Preencha todos os campos.');return;}
+  if(senha.length<6){notif('⚠ Senha mínima: 6 caracteres.');return;}
+  const btn=document.getElementById('al-btn');
+  btn.disabled=true; btn.textContent='Cadastrando...';
+  try{
+    const cred=await createUserWithEmailAndPassword(auth,email,senha);
+    await setDoc(doc(db,'usuarios',cred.user.uid),{
+      nome,email,role:'aluno',dataCadastro:new Date().toISOString()
+    });
+    // Re-sign in as admin
+    notif(`✝ Aluno "${nome}" cadastrado!`);
+    document.getElementById('al-nome').value='';
+    document.getElementById('al-email').value='';
+    document.getElementById('al-senha').value='';
+    await carregarTudo();
+    renderAdmAlunos();
+  }catch(e){
+    if(e.code==='auth/email-already-in-use') notif('⚠ E-mail já cadastrado.');
+    else notif('Erro: '+e.message);
+  }
+  if(btn){btn.disabled=false;btn.textContent='✝ Cadastrar Aluno';}
+};
+
+window.excluirAluno=async function(id,nome){
+  if(!confirm(`Excluir ${nome}?`)) return;
+  try{
+    await deleteDoc(doc(db,'usuarios',id));
+    notif(`${nome} removido.`);
+    await carregarTudo(); renderAdmAlunos();
+  }catch(e){notif('Erro ao excluir.');}
+};
+
+</script>
+</body>
+</html>
